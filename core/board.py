@@ -11,14 +11,14 @@ def _validate_coordinates(row: int, col: int):
         raise ValueError("Row and Col must be values included in the next interval: [0,7]")
 
 class Board:
-    def __init__(self):
+    def __init__(self) -> None:
         self.board = [[None for i in range(8)] for j in range(8)]
         self._initialize_board()
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return str(self.board)
 
-    def _initialize_board(self):
+    def _initialize_board(self) -> None:
         def main_row(row, color):
             for col in range(8):
                 self.set_piece(row, col, Piece(color=color, type=PIECE_ORDER[col]))
@@ -38,7 +38,7 @@ class Board:
         _validate_coordinates(row, col)
         return self.board[row][col]
 
-    def set_piece(self, row: int, col: int, piece: Piece):
+    def set_piece(self, row: int, col: int, piece: Piece) -> None:
         _validate_coordinates(row, col)
         if not isinstance(piece, Piece):
             raise TypeError("Piece must be Piece object")

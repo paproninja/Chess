@@ -18,7 +18,7 @@ SYMBOLS = {
 }
 
 class Piece:
-    def __init__(self, color: str, type: str):
+    def __init__(self, color: str, type: str) -> None:
         if not isinstance(color, str):
             raise TypeError("Piece color must be a string")
         if not isinstance(type, str):
@@ -32,7 +32,7 @@ class Piece:
         self.color = color
         self.type = type
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return f"Piece: {self.color} | {self.type}"
 
     def get_symbol(self) -> str:
