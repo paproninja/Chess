@@ -43,3 +43,12 @@ Represents an individual move
 | `to_row`| Destination row.|
 | `to_col`| Destination column. |
 | `__eq__()` | Compares two Move objects to see if they are equal. |
+
+#### `rules.py`
+**Class:** `Rules`
+
+Validates chess moves according to each piece's movement rules.
+
+| Attribute / Method | Description |
+|---|---|
+| `validate_move()` | Checks whether a move is valid. |

@@ -1,0 +1,151 @@
+from core.piece import Piece
+from core.board import Board
+from core.move import Move
+
+
+def _is_path_clear(board: Board, move: Move) -> bool:
+    delta_x = move.to_col - move.from_col
+    delta_y = move.to_row - move.from_row
+    distance = max(abs(delta_x), abs(delta_y))
+
+    step_x = delta_x // abs(delta_x) if delta_x != 0 else 0
+    step_y = delta_y // abs(delta_y) if delta_y != 0 else 0
+
+    for i in range(1, distance):
+        piece = board.get_piece(move.from_row + i*step_y, move.from_col + i*step_x)
+        if piece is not None:
+            return False
+
+    return True
+
+
+class Rules:
+    def validate_move(self, board: Board, move: Move) -> bool:
+        if not isinstance(board, Board):
+            raise TypeError("Board must be of type core.board.Board")
+        if not isinstance(move, Move):
+            raise TypeError("Move must be of type core.move.Move")
+
+        validators = {
+            "pawn": self._validate_pawn_move,
+            "rook": self._validate_rook_move,
+            "knight": self._validate_knight_move,
+            "bishop": self._validate_bishop_move,
+            "queen": self._validate_queen_move,
+            "king": self._validate_king_move
+        }
+
+        from_row, from_col = move.from_row, move.from_col
+        from_piece = board.get_piece(from_row, from_col)
+        to_row, to_col = move.to_row, move.to_col
+        to_piece = board.get_piece(to_row, to_col)
+
+        if from_piece is None:
+            return False
+
+        if to_piece is not None and from_piece.color == to_piece.color:
+            return False
+
+        validator = validators.get(from_piece.type)
+        if validator is None:
+            raise ValueError(f"Unknown piece type {from_piece.type}")
+
+        return validator(board, move, from_piece)
+
+    def _validate_pawn_move(self, board: Board, move: Move, piece: Piece) -> bool:
+        """
+        The pawn can only move forward 1 tile, if the tile is empty.
+        It can move 2 if the path is clear, and it's the pawn first move.
+        It can capture diagonally if there's a piece in the destination.
+        En Passant will be implemented later
+
+        White condition 1: (to_x - from_x) == 0 and (to_y - from_y) == -1 and not piece_in_destination
+        White condition 2: (to_x - from_x) == 0 and (to_y - from_y) == -2 and path_clear and from_y == 6 and not piece_in_destination
+        White condition 3: abs(to_x - from_x) == 1 and (to_y - from_y) == -1 and piece_in_destination
+        White final condition: 1 or 2 or 3
+
+        Black condition 1: (to_x - from_x) == 0 and (to_y - from_y) == 1 and not piece_in_destination
+        Black condition 2: (to_x - from_x) == 0 and (to_y - from_y) == 2 and path_clear and from_y == 1 and not piece_in_destination
+        Black condition 3: abs(to_x - from_x) == 1 and (to_y - from_y) == 1 and piece_in_destination
+        Black final condition: 1 or 2 or 3
+        """
+
+        direction_mult = 0
+        starting_row = 0
+
+        if piece.color == "white":
+            direction_mult = -1
+            starting_row = 6
+        elif piece.color == "black":
+            direction_mult = 1
+            starting_row = 1
+
+        piece_in_destination = board.get_piece(move.to_row, move.to_col)
+        is_path_clear = _is_path_clear(board, move)
+
+        delta_x = move.to_col - move.from_col
+        delta_y = move.to_row - move.from_row
+
+        is_valid_straight = delta_x == 0 and delta_y == 1*direction_mult and piece_in_destination is None
+        is_valid_double_straight = delta_x == 0 and delta_y == 2*direction_mult and move.from_row == starting_row and piece_in_destination is None and is_path_clear
+        is_valid_capture = abs(delta_x) == 1 and delta_y == 1*direction_mult and piece_in_destination is not None
+
+        is_valid = is_valid_straight or is_valid_double_straight or is_valid_capture
+        return is_valid
+
+    def _validate_rook_move(self, board: Board, move: Move, piece: Piece) -> bool:
+        """
+        The rook must move in straight lines. The path must be clear
+        Condition 1: (from_x == to_x) != (from_y == to_y)
+        This means that the column XOR the row stays the same after the movement, only one of them not both.
+        Condition 2: path is clear. _is_path_clear()
+        """
+
+        is_valid = (move.from_col == move.to_col) != (move.from_row == move.to_row)
+        is_path_clear = _is_path_clear(board, move)
+        return is_valid and is_path_clear
+
+    def _validate_knight_move(self, board: Board, move: Move, piece: Piece) -> bool:
+        """
+        Since the knight can skip pieces, we only need to validate the distance moved.
+        Condition: (abs(from_x-to_x), abs(from_y-to_y)) in [(1,2), (2,1)]
+        This means, the move vector of the rook is either 2 tiles in x and 1 in y or 1 tile in x and 2 in y.
+        """
+
+        delta_x = abs(move.from_col - move.to_col)
+        delta_y = abs(move.from_row - move.to_row)
+
+        is_valid = (delta_x, delta_y) in [(1, 2), (2, 1)]
+        return is_valid
+
+    def _validate_bishop_move(self, board: Board, move: Move, piece: Piece) -> bool:
+        """
+        The bishop must move in diagonal lines. The path must be clear
+        Condition 1: abs(from_x-to_x) == abs(from_y-to_y) =! 0
+        This means that the change in x must be the same as y, and also different than 0.
+        Condition 2: path is clear. _is_path_clear()
+        """
+
+        is_valid = abs(move.from_col - move.to_col) == abs(move.from_row - move.to_row) != 0
+        is_path_clear = _is_path_clear(board, move)
+        return is_valid and is_path_clear
+
+    def _validate_queen_move(self, board: Board, move: Move, piece: Piece) -> bool:
+        """
+        The queen combines the rook and bishop movement, we can put both and OR them. The path must be clear
+        Condition: validate_rook or validate_bishop
+        """
+
+        is_valid_rook = self._validate_rook_move(board, move, piece)
+        is_valid_bishop = self._validate_bishop_move(board, move, piece)
+
+        return is_valid_rook or is_valid_bishop
+
+    def _validate_king_move(self, board: Board, move: Move, piece: Piece) -> bool:
+        """
+        The king can move 1 tile in any direction. Path must be clear. We won't check for checks yet
+        Condition: max(abs(from_x-to_x), abs(from_y-to_y)) == 1
+        """
+
+        is_valid = max(abs(move.from_col - move.to_col), abs(move.from_row - move.to_row)) == 1
+        return is_valid
