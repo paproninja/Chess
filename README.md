@@ -1,0 +1,32 @@
+# Chess Engine
+
+A command-line chess engine written in Python.
+
+## Project Structure
+
+### Core
+
+Contains the main components of the chess engine.
+
+#### `piece.py`
+**Class:** `Piece`
+
+Represents an individual chess piece.
+
+| Attribute / Method | Description |
+|---|---|
+| `color` | Color of the piece (`white` or `black`). |
+| `type` | Type of piece (`king`, `queen`, `rook`, `bishop`, `knight` or `pawn`). |
+| `get_symbol()` | Returns the piece's character representation. |
+
+#### `board.py`
+**Class:** `Board`
+
+Represents the chessboard and its current position.
+
+| Attribute / Method | Description |
+|---|---|
+| `board` | 8×8 matrix containing the pieces. |
+| `get_piece()` | Returns the piece at a given position. |
+| `set_piece()` | Places a piece on the board. |
+| `remove_piece()` | Removes and returns a piece. |
