@@ -1,4 +1,5 @@
 from core.piece import Piece
+from core.move import Move
 
 PIECE_ORDER = ("rook", "knight", "bishop", "queen", "king", "bishop", "knight", "rook")
 
@@ -12,6 +13,7 @@ def _validate_coordinates(row: int, col: int):
 
 class Board:
     def __init__(self) -> None:
+        self.last_move = None
         self.board = [[None for i in range(8)] for j in range(8)]
         self._initialize_board()
 
@@ -49,4 +51,21 @@ class Board:
         _validate_coordinates(row, col)
         piece = self.board[row][col]
         self.board[row][col] = None
+        return piece
+
+    def move_piece(self, move: Move) -> Piece:
+        if not isinstance(move, Move):
+            raise TypeError("Move must be of type core.move.Move")
+
+        _validate_coordinates(move.from_row, move.from_col)
+        _validate_coordinates(move.to_row, move.to_col)
+        piece = self.get_piece(move.from_row, move.from_col)
+
+        if piece is None:
+            raise ValueError("There has to be a piece to be able to move it")
+
+        self.set_piece(move.to_row, move.to_col, piece)
+        self.remove_piece(move.from_row, move.from_col)
+        self.last_move = move
+
         return piece

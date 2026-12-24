@@ -27,9 +27,11 @@ Represents the chessboard and its current position.
 | Attribute / Method | Description |
 |---|---|
 | `board` | 8×8 matrix containing the pieces. |
+| `last_move` | Last move registered by `move_piece()` |
 | `get_piece()` | Returns the piece at a given position. |
 | `set_piece()` | Places a piece on the board. |
 | `remove_piece()` | Removes and returns a piece. |
+| `move_piece()` | Moves a piece. |
 
 #### `move.py`
 **Class:** `Move`
