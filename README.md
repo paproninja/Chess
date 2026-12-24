@@ -30,3 +30,16 @@ Represents the chessboard and its current position.
 | `get_piece()` | Returns the piece at a given position. |
 | `set_piece()` | Places a piece on the board. |
 | `remove_piece()` | Removes and returns a piece. |
+
+#### `move.py`
+**Class:** `Move`
+
+Represents an individual move
+
+| Attribute / Method | Description |
+|---|---|
+| `from_row` | Origin row.|
+| `from_col`| Origin column.|
+| `to_row`| Destination row.|
+| `to_col`| Destination column. |
+| `__eq__()` | Compares two Move objects to see if they are equal. |
