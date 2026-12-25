@@ -28,6 +28,7 @@ Represents the chessboard and its current position.
 |---|---|
 | `board` | 8×8 matrix containing the pieces. |
 | `last_move` | Last move registered by `move_piece()` |
+| `validate_coordinates()` | Validates if a coordinate is inside the bounds of the board. |
 | `get_piece()` | Returns the piece at a given position. |
 | `set_piece()` | Places a piece on the board. |
 | `remove_piece()` | Removes and returns a piece. |
