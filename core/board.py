@@ -73,3 +73,23 @@ class Board:
         self.last_move = move
 
         return piece
+
+    def promote_pawn(self, row: int, col: int, new_type: str) -> Piece:
+        _validate_coordinates(row, col)
+        if not isinstance(new_type, str):
+            raise TypeError("New type must be a string")
+
+        if new_type not in ("queen", "rook", "knight", "bishop"):
+            raise ValueError("New piece must be one of the following: queen, rook, knight or bishop")
+
+        piece = self.get_piece(row, col)
+        if piece is None or piece.type != "pawn":
+            raise ValueError("There isn't a pawn at the position")
+
+        if (piece.color == "white" and row != 0) or (piece.color == "black" and row != 7):
+            raise ValueError("Promotion can only be done in the corresponding row")
+
+        new_piece = Piece(piece.color, new_type)
+
+        self.set_piece(row, col, new_piece)
+        return new_piece

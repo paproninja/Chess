@@ -32,6 +32,7 @@ Represents the chessboard and its current position.
 | `set_piece()` | Places a piece on the board. |
 | `remove_piece()` | Removes and returns a piece. |
 | `move_piece()` | Moves a piece. |
+| `promote_pawn()` | Promotes a pawn to the specified type. | 
 
 #### `move.py`
 **Class:** `Move`
