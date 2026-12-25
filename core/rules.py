@@ -4,15 +4,18 @@ from core.move import Move
 
 class Rules:
     def _is_path_clear(self, board: Board, move: Move) -> bool:
-        delta_x = move.to_col - move.from_col
-        delta_y = move.to_row - move.from_row
-        distance = max(abs(delta_x), abs(delta_y))
+        delta_row = move.to_row - move.from_row
+        delta_col = move.to_col - move.from_col
+        distance = max(abs(delta_row), abs(delta_col))
 
-        step_x = delta_x // abs(delta_x) if delta_x != 0 else 0
-        step_y = delta_y // abs(delta_y) if delta_y != 0 else 0
+        step_row = delta_row // abs(delta_row) if delta_row != 0 else 0
+        step_col = delta_col // abs(delta_col) if delta_col != 0 else 0
 
         for i in range(1, distance):
-            piece = board.get_piece(move.from_row + i * step_y, move.from_col + i * step_x)
+            piece = board.get_piece(
+                move.from_row + i * step_row,
+                move.from_col + i * step_col
+            )
             if piece is not None:
                 return False
 
@@ -108,12 +111,12 @@ class Rules:
         piece_in_destination = board.get_piece(move.to_row, move.to_col)
         is_path_clear = self._is_path_clear(board, move)
 
-        delta_x = move.to_col - move.from_col
-        delta_y = move.to_row - move.from_row
+        delta_row = move.to_row - move.from_row
+        delta_col = move.to_col - move.from_col
 
-        is_valid_straight = delta_x == 0 and delta_y == 1*direction_mult and piece_in_destination is None
-        is_valid_double_straight = delta_x == 0 and delta_y == 2*direction_mult and move.from_row == starting_row and piece_in_destination is None and is_path_clear
-        is_valid_capture = abs(delta_x) == 1 and delta_y == 1*direction_mult and piece_in_destination is not None
+        is_valid_straight = delta_col == 0 and delta_row == 1*direction_mult and piece_in_destination is None
+        is_valid_double_straight = delta_col == 0 and delta_row == 2*direction_mult and move.from_row == starting_row and piece_in_destination is None and is_path_clear
+        is_valid_capture = abs(delta_col) == 1 and delta_row == 1*direction_mult and piece_in_destination is not None
         is_valid_en_passant = self._is_en_passant(board, move, piece)
 
         is_valid = is_valid_straight or is_valid_double_straight or is_valid_capture or is_valid_en_passant
@@ -138,10 +141,10 @@ class Rules:
         This means, the move vector of the rook is either 2 tiles in x and 1 in y or 1 tile in x and 2 in y.
         """
 
-        delta_x = abs(move.from_col - move.to_col)
-        delta_y = abs(move.from_row - move.to_row)
+        delta_row = abs(move.from_row - move.to_row)
+        delta_col = abs(move.from_col - move.to_col)
 
-        is_valid = (delta_x, delta_y) in [(1, 2), (2, 1)]
+        is_valid = (delta_row, delta_col) in [(1, 2), (2, 1)]
         return is_valid
 
     def _validate_bishop_move(self, board: Board, move: Move, piece: Piece) -> bool:
