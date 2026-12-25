@@ -57,3 +57,4 @@ Validates chess moves according to each piece's movement rules.
 | `validate_move()` | Checks whether a move is valid. |
 | `is_check()` | Checks if the specified king is under check. |
 | `is_checkmate()` | Checks if the specified king is under checkmate. |
+| `is_stalemate()` | Check if the specified king is under stalemate. |

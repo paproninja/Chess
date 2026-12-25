@@ -331,6 +331,22 @@ class Rules:
         else:
             return True
 
+    def is_stalemate(self, board: Board, color: str) -> bool:
+        if not isinstance(board, Board):
+            raise TypeError("Board must be of type core.board.Board")
+        if not isinstance(color, str):
+            raise TypeError("Color must be a string")
+        if color not in ("white", "black"):
+            raise ValueError("Color must be either white or black")
+
+        if self.is_check(board, color):
+            return False
+
+        if self._has_legal_moves(board, color):
+            return False
+        else:
+            return True
+
     def _has_legal_moves(self, board: Board, color: str) -> bool:
         """
         1: Find all pieces of the specified color.
