@@ -151,7 +151,7 @@ class Rules:
         """
         The bishop must move in diagonal lines. The path must be clear
         Condition 1: abs(from_x-to_x) == abs(from_y-to_y) =! 0
-        This means that the change in x must be the same as y, and also different than 0.
+        This means that the change in x must be the same as y, and also different from 0.
         Condition 2: path is clear. _is_path_clear()
         """
 
@@ -178,3 +178,128 @@ class Rules:
 
         is_valid = max(abs(move.from_col - move.to_col), abs(move.from_row - move.to_row)) == 1
         return is_valid
+
+    def is_in_check(self, board: Board, color: str) -> bool:
+        if not isinstance(board, Board):
+            raise TypeError("Board must be of type core.board.Board")
+        if not isinstance(color, str):
+            raise TypeError("Color must be a string")
+        if color not in ("white", "black"):
+            raise ValueError("Color must be either white or black")
+
+        king_row = None
+        king_col = None
+
+        for row in range(8):
+            for col in range(8):
+                piece = board.get_piece(row, col)
+                if piece is not None and piece.type == "king" and piece.color == color:
+                    king_row = row
+                    king_col = col
+                    break
+
+            if king_row is not None or king_col is not None:
+                break
+
+        if king_row is None or king_col is None:
+            raise ValueError("There is no king with the specified color in the board")
+
+        is_in_check = (
+            self._is_in_line_check(board, king_row, king_col, color)
+            or self._is_in_knight_check(board, king_row, king_col, color)
+            or self._is_in_pawn_check(board, king_row, king_col, color)
+            or self._is_in_king_check(board, king_row, king_col, color)
+        )
+
+        if is_in_check:
+            return True
+        else:
+            return False
+
+    def _is_in_line_check(self, board: Board, king_row: int, king_col: int, color: str) -> bool:
+        def traverse(directions: tuple[tuple[int, int], ...], pieces: tuple[str, ...]) -> bool:
+            """
+            We cicle through the directions, and for each one, we advance until we find a piece.
+            If that piece is an opponent's, and it can check in that direction, we return True.
+            """
+
+            for delta_row, delta_col in directions:
+                row = king_row + delta_row
+                col = king_col + delta_col
+
+                while 0 <= row < 8 and 0 <= col < 8:
+                    piece = board.get_piece(row, col)
+
+                    if piece is not None:
+                        if piece.color != color and piece.type in pieces:
+                            return True
+                        break
+
+                    row += delta_row
+                    col += delta_col
+
+            return False
+
+        directions = ((1, 0), (-1, 0), (0, 1), (0, -1))
+        pieces = ("rook", "queen")
+        if traverse(directions, pieces):
+            return True
+
+        directions = ((1, 1), (1, -1), (-1, 1), (-1, -1))
+        pieces = ("bishop", "queen")
+        if traverse(directions, pieces):
+            return True
+
+        return False
+
+    def _is_in_knight_check(self, board: Board, king_row: int, king_col: int, color: str) -> bool:
+        """
+        We cicle through the directions that a knight could check the king,
+        validate the resultant coordinate, and check if it is an opponent knight.
+        """
+        directions = ((1, 2), (-1, 2), (1, -2), (-1, -2), (2, 1), (-2, 1), (2, -1), (-2, -1))
+        for delta_row, delta_col in directions:
+            row = king_row + delta_row
+            col = king_col + delta_col
+            if not (0 <= row < 8 and 0 <= col < 8):
+                continue
+
+            piece = board.get_piece(row, col)
+            if piece is not None and piece.color != color and piece.type == "knight":
+                return True
+
+        return False
+
+
+    def _is_in_pawn_check(self, board: Board, king_row: int, king_col: int, color: str) -> bool:
+        if color == "white":
+            directions = ((-1, 1), (-1, -1))
+        else:
+            directions = ((1, 1), (1, -1))
+
+        for delta_row, delta_col in directions:
+            row = king_row + delta_row
+            col = king_col + delta_col
+            if not (0 <= row < 8 and 0 <= col < 8):
+                continue
+
+            piece = board.get_piece(row, col)
+            if piece is not None and piece.color != color and piece.type == "pawn":
+                return True
+
+        return False
+
+    def _is_in_king_check(self, board: Board, king_row: int, king_col: int, color: str) -> bool:
+        directions = ((1, 1), (1, 0), (1, -1), (0, 1), (0, -1), (-1, 1), (-1, 0), (-1, -1))
+
+        for delta_row, delta_col in directions:
+            row = king_row + delta_row
+            col = king_col + delta_col
+            if not (0 <= row < 8 and 0 <= col < 8):
+                continue
+
+            piece = board.get_piece(row, col)
+            if piece is not None and piece.color != color and piece.type == "king":
+                return True
+
+        return False

@@ -55,3 +55,4 @@ Validates chess moves according to each piece's movement rules.
 | Attribute / Method | Description |
 |---|---|
 | `validate_move()` | Checks whether a move is valid. |
+| `is_in_check()` | Checks if the specified king is in check. |
