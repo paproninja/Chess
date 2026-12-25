@@ -53,7 +53,7 @@ class Board:
         self.board[row][col] = None
         return piece
 
-    def move_piece(self, move: Move) -> Piece:
+    def move_piece(self, move: Move, en_passant: bool = False) -> Piece:
         if not isinstance(move, Move):
             raise TypeError("Move must be of type core.move.Move")
 
@@ -64,8 +64,12 @@ class Board:
         if piece is None:
             raise ValueError("There has to be a piece to be able to move it")
 
+        if en_passant:
+            self.remove_piece(move.from_row, move.to_col)
+
         self.set_piece(move.to_row, move.to_col, piece)
         self.remove_piece(move.from_row, move.from_col)
+
         self.last_move = move
 
         return piece

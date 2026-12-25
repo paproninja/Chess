@@ -57,17 +57,16 @@ class Rules:
         The pawn can only move forward 1 tile, if the tile is empty.
         It can move 2 if the path is clear, and it's the pawn first move.
         It can capture diagonally if there's a piece in the destination.
-        En Passant will be implemented later
 
         White condition 1: (to_x - from_x) == 0 and (to_y - from_y) == -1 and not piece_in_destination
         White condition 2: (to_x - from_x) == 0 and (to_y - from_y) == -2 and path_clear and from_y == 6 and not piece_in_destination
         White condition 3: abs(to_x - from_x) == 1 and (to_y - from_y) == -1 and piece_in_destination
-        White final condition: 1 or 2 or 3
+        White final condition: 1 or 2 or 3 or en passant
 
         Black condition 1: (to_x - from_x) == 0 and (to_y - from_y) == 1 and not piece_in_destination
         Black condition 2: (to_x - from_x) == 0 and (to_y - from_y) == 2 and path_clear and from_y == 1 and not piece_in_destination
         Black condition 3: abs(to_x - from_x) == 1 and (to_y - from_y) == 1 and piece_in_destination
-        Black final condition: 1 or 2 or 3
+        Black final condition: 1 or 2 or 3 or en passant
         """
 
         direction_mult = 0
@@ -89,8 +88,21 @@ class Rules:
         is_valid_straight = delta_x == 0 and delta_y == 1*direction_mult and piece_in_destination is None
         is_valid_double_straight = delta_x == 0 and delta_y == 2*direction_mult and move.from_row == starting_row and piece_in_destination is None and is_path_clear
         is_valid_capture = abs(delta_x) == 1 and delta_y == 1*direction_mult and piece_in_destination is not None
+        is_valid_en_passant = (
+                abs(delta_x) == 1 # Moves in x
+                and delta_y == 1 * direction_mult # Moves straight in y
+                and piece_in_destination is None # Destination emtpy
+                and isinstance(board.last_move, Move) # Moves in front of the other piece
+                and board.last_move.to_row == move.from_row
+                and board.last_move.to_col == move.to_col
+                and abs(board.last_move.from_row - board.last_move.to_row) == 2 # Last movement was an opponent pawn, moving 2 tiles from starting position
+                and board.get_piece(board.last_move.to_row, board.last_move.to_col) is not None
+                and board.get_piece(board.last_move.to_row, board.last_move.to_col).type == "pawn"
+                and board.get_piece(board.last_move.to_row, board.last_move.to_col).color != piece.color
+                and board.last_move.from_row == (1 if piece.color == "white" else 6)
+        )
 
-        is_valid = is_valid_straight or is_valid_double_straight or is_valid_capture
+        is_valid = is_valid_straight or is_valid_double_straight or is_valid_capture or is_valid_en_passant
         return is_valid
 
     def _validate_rook_move(self, board: Board, move: Move, piece: Piece) -> bool:
