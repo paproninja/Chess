@@ -3,6 +3,16 @@ from core.move import Move
 
 PIECE_ORDER = ("rook", "knight", "bishop", "queen", "king", "bishop", "knight", "rook")
 
+
+def validate_coordinates(row: int, col: int):
+    if isinstance(row, bool) or isinstance(col, bool):
+        raise TypeError("Row and Col must be integers")
+    if not (isinstance(row, int) and isinstance(col, int)):
+        raise TypeError("Row and Col must be integers")
+    if not (0 <= row < 8 and 0 <= col < 8):
+        raise ValueError("Row and Col must be values included in the next interval: [0,7]")
+
+
 class Board:
     def __init__(self) -> None:
         self.last_move = None
@@ -28,27 +38,19 @@ class Board:
         pawn_row(1, "black")
         pawn_row(6, "white")
 
-    def validate_coordinates(self, row: int, col: int):
-        if isinstance(row, bool) or isinstance(col, bool):
-            raise TypeError("Row and Col must be integers")
-        if not (isinstance(row, int) and isinstance(col, int)):
-            raise TypeError("Row and Col must be integers")
-        if not (0 <= row < 8 and 0 <= col < 8):
-            raise ValueError("Row and Col must be values included in the next interval: [0,7]")
-
     def get_piece(self, row: int, col: int) -> Piece | None:
-        self.validate_coordinates(row, col)
+        validate_coordinates(row, col)
         return self.board[row][col]
 
     def set_piece(self, row: int, col: int, piece: Piece) -> None:
-        self.validate_coordinates(row, col)
+        validate_coordinates(row, col)
         if not isinstance(piece, Piece):
             raise TypeError("Piece must be Piece object")
 
         self.board[row][col] = piece
 
     def remove_piece(self, row: int, col: int) -> Piece | None:
-        self.validate_coordinates(row, col)
+        validate_coordinates(row, col)
         piece = self.board[row][col]
         self.board[row][col] = None
         return piece
@@ -57,8 +59,8 @@ class Board:
         if not isinstance(move, Move):
             raise TypeError("Move must be of type core.move.Move")
 
-        self.validate_coordinates(move.from_row, move.from_col)
-        self.validate_coordinates(move.to_row, move.to_col)
+        validate_coordinates(move.from_row, move.from_col)
+        validate_coordinates(move.to_row, move.to_col)
         piece = self.get_piece(move.from_row, move.from_col)
 
         if piece is None:
@@ -75,7 +77,7 @@ class Board:
         return piece
 
     def promote_pawn(self, row: int, col: int, new_type: str) -> Piece:
-        self.validate_coordinates(row, col)
+        validate_coordinates(row, col)
         if not isinstance(new_type, str):
             raise TypeError("New type must be a string")
         if new_type not in ("queen", "rook", "knight", "bishop"):
