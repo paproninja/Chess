@@ -109,13 +109,18 @@ class Rules:
             starting_row = 1
 
         piece_in_destination = board.get_piece(move.to_row, move.to_col)
-        is_path_clear = self._is_path_clear(board, move)
 
         delta_row = move.to_row - move.from_row
         delta_col = move.to_col - move.from_col
 
         is_valid_straight = delta_col == 0 and delta_row == 1*direction_mult and piece_in_destination is None
-        is_valid_double_straight = delta_col == 0 and delta_row == 2*direction_mult and move.from_row == starting_row and piece_in_destination is None and is_path_clear
+        is_valid_double_straight = (
+                delta_col == 0
+                and delta_row == 2 * direction_mult
+                and move.from_row == starting_row
+                and piece_in_destination is None
+                and self._is_path_clear(board, move)
+        )
         is_valid_capture = abs(delta_col) == 1 and delta_row == 1*direction_mult and piece_in_destination is not None
         is_valid_en_passant = self._is_en_passant(board, move, piece)
 
@@ -131,8 +136,11 @@ class Rules:
         """
 
         is_valid = (move.from_col == move.to_col) != (move.from_row == move.to_row)
-        is_path_clear = self._is_path_clear(board, move)
-        return is_valid and is_path_clear
+
+        if not is_valid:
+            return False
+
+        return self._is_path_clear(board, move)
 
     def _validate_knight_move(self, board: Board, move: Move, piece: Piece) -> bool:
         """
@@ -156,8 +164,11 @@ class Rules:
         """
 
         is_valid = abs(move.from_col - move.to_col) == abs(move.from_row - move.to_row) != 0
-        is_path_clear = self._is_path_clear(board, move)
-        return is_valid and is_path_clear
+
+        if not is_valid:
+            return False
+
+        return self._is_path_clear(board, move)
 
     def _validate_queen_move(self, board: Board, move: Move, piece: Piece) -> bool:
         """
@@ -179,7 +190,7 @@ class Rules:
         is_valid = max(abs(move.from_col - move.to_col), abs(move.from_row - move.to_row)) == 1
         return is_valid
 
-    def is_in_check(self, board: Board, color: str) -> bool:
+    def is_check(self, board: Board, color: str) -> bool:
         if not isinstance(board, Board):
             raise TypeError("Board must be of type core.board.Board")
         if not isinstance(color, str):
@@ -204,14 +215,14 @@ class Rules:
         if king_row is None or king_col is None:
             raise ValueError("There is no king with the specified color in the board")
 
-        is_in_check = (
+        is_check = (
             self._is_in_line_check(board, king_row, king_col, color)
             or self._is_in_knight_check(board, king_row, king_col, color)
             or self._is_in_pawn_check(board, king_row, king_col, color)
             or self._is_in_king_check(board, king_row, king_col, color)
         )
 
-        if is_in_check:
+        if is_check:
             return True
         else:
             return False
@@ -302,4 +313,77 @@ class Rules:
             if piece is not None and piece.color != color and piece.type == "king":
                 return True
 
+        return False
+
+    def is_checkmate(self, board: Board, color: str) -> bool:
+        if not isinstance(board, Board):
+            raise TypeError("Board must be of type core.board.Board")
+        if not isinstance(color, str):
+            raise TypeError("Color must be a string")
+        if color not in ("white", "black"):
+            raise ValueError("Color must be either white or black")
+
+        if not self.is_check(board, color):
+            return False
+
+        if self._has_legal_moves(board, color):
+            return False
+        else:
+            return True
+
+    def _has_legal_moves(self, board: Board, color: str) -> bool:
+        """
+        1: Find all pieces of the specified color.
+        2: For each piece, build a Move object to every possible destination,
+           ignoring the tile the active piece is sitting on, own pieces and the opponent king.
+        3: Validate the move, if it returns False, discard that move.
+        4: If it returns True, recreate the move in a copy of the board.
+        5: If the king is not in check after the simulated move, return True.
+        6: If no legal move is found, return False.
+        """
+
+        # 1
+        same_color_pieces = []
+
+        for row in range(8):
+            for col in range(8):
+                piece = board.get_piece(row, col)
+                if piece is not None and piece.color == color:
+                    same_color_pieces.append((row, col))
+
+        # 2
+        for p in same_color_pieces:
+            for row in range(8):
+                for col in range(8):
+                    piece = board.get_piece(row, col)
+                    if (row, col) == p:
+                        continue
+
+                    if piece is not None and piece.color == color:
+                        continue
+
+                    if piece is not None and piece.type == "king":
+                        continue
+
+                    move = Move(p[0], p[1], row, col)
+
+                    # 3
+                    if not self.validate_move(board, move):
+                        continue
+
+                    # 4
+                    moving_piece = board.get_piece(p[0], p[1])
+                    en_passant = self._is_en_passant(board, move, moving_piece)
+
+                    simulated_board = Board()
+                    simulated_board.board = [row.copy() for row in board.board]
+                    simulated_board.last_move = board.last_move
+
+                    simulated_board.move_piece(move, en_passant)
+
+                    # 5
+                    if not self.is_check(simulated_board, color):
+                        return True
+
+        # 6
         return False
