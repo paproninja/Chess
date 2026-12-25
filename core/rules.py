@@ -2,24 +2,50 @@ from core.piece import Piece
 from core.board import Board
 from core.move import Move
 
-
-def _is_path_clear(board: Board, move: Move) -> bool:
-    delta_x = move.to_col - move.from_col
-    delta_y = move.to_row - move.from_row
-    distance = max(abs(delta_x), abs(delta_y))
-
-    step_x = delta_x // abs(delta_x) if delta_x != 0 else 0
-    step_y = delta_y // abs(delta_y) if delta_y != 0 else 0
-
-    for i in range(1, distance):
-        piece = board.get_piece(move.from_row + i*step_y, move.from_col + i*step_x)
-        if piece is not None:
-            return False
-
-    return True
-
-
 class Rules:
+    def _is_path_clear(self, board: Board, move: Move) -> bool:
+        delta_x = move.to_col - move.from_col
+        delta_y = move.to_row - move.from_row
+        distance = max(abs(delta_x), abs(delta_y))
+
+        step_x = delta_x // abs(delta_x) if delta_x != 0 else 0
+        step_y = delta_y // abs(delta_y) if delta_y != 0 else 0
+
+        for i in range(1, distance):
+            piece = board.get_piece(move.from_row + i * step_y, move.from_col + i * step_x)
+            if piece is not None:
+                return False
+
+        return True
+
+    def _is_en_passant(self, board: Board, move: Move, piece: Piece) -> bool:
+        last_piece = None
+
+        if isinstance(board.last_move, Move):
+            last_piece = board.get_piece(
+                board.last_move.to_row,
+                board.last_move.to_col
+            )
+
+        return (
+            # Diagonal move in correct direction
+            abs(move.to_col - move.from_col) == 1
+            and move.to_row - move.from_row == (-1 if piece.color == "white" else 1)
+            # Empty destination
+            and board.get_piece(move.to_row, move.to_col) is None
+            # Last move landed on same column as active move and same row as starting row of the active move
+            and isinstance(board.last_move, Move)
+            and board.last_move.to_row == move.from_row
+            and board.last_move.to_col == move.to_col
+            # That last move is 2 tile straight move from the starting row of the opponent pawns
+            and abs(board.last_move.from_row - board.last_move.to_row) == 2
+            and board.last_move.from_row == (1 if piece.color == "white" else 6)
+            # last moved piece is an opponent pawn
+            and last_piece is not None
+            and last_piece.type == "pawn"
+            and last_piece.color != piece.color
+        )
+
     def validate_move(self, board: Board, move: Move) -> bool:
         if not isinstance(board, Board):
             raise TypeError("Board must be of type core.board.Board")
@@ -80,7 +106,7 @@ class Rules:
             starting_row = 1
 
         piece_in_destination = board.get_piece(move.to_row, move.to_col)
-        is_path_clear = _is_path_clear(board, move)
+        is_path_clear = self._is_path_clear(board, move)
 
         delta_x = move.to_col - move.from_col
         delta_y = move.to_row - move.from_row
@@ -88,19 +114,7 @@ class Rules:
         is_valid_straight = delta_x == 0 and delta_y == 1*direction_mult and piece_in_destination is None
         is_valid_double_straight = delta_x == 0 and delta_y == 2*direction_mult and move.from_row == starting_row and piece_in_destination is None and is_path_clear
         is_valid_capture = abs(delta_x) == 1 and delta_y == 1*direction_mult and piece_in_destination is not None
-        is_valid_en_passant = (
-                abs(delta_x) == 1 # Moves in x
-                and delta_y == 1 * direction_mult # Moves straight in y
-                and piece_in_destination is None # Destination emtpy
-                and isinstance(board.last_move, Move) # Moves in front of the other piece
-                and board.last_move.to_row == move.from_row
-                and board.last_move.to_col == move.to_col
-                and abs(board.last_move.from_row - board.last_move.to_row) == 2 # Last movement was an opponent pawn, moving 2 tiles from starting position
-                and board.get_piece(board.last_move.to_row, board.last_move.to_col) is not None
-                and board.get_piece(board.last_move.to_row, board.last_move.to_col).type == "pawn"
-                and board.get_piece(board.last_move.to_row, board.last_move.to_col).color != piece.color
-                and board.last_move.from_row == (1 if piece.color == "white" else 6)
-        )
+        is_valid_en_passant = self._is_en_passant(board, move, piece)
 
         is_valid = is_valid_straight or is_valid_double_straight or is_valid_capture or is_valid_en_passant
         return is_valid
@@ -114,7 +128,7 @@ class Rules:
         """
 
         is_valid = (move.from_col == move.to_col) != (move.from_row == move.to_row)
-        is_path_clear = _is_path_clear(board, move)
+        is_path_clear = self._is_path_clear(board, move)
         return is_valid and is_path_clear
 
     def _validate_knight_move(self, board: Board, move: Move, piece: Piece) -> bool:
@@ -139,7 +153,7 @@ class Rules:
         """
 
         is_valid = abs(move.from_col - move.to_col) == abs(move.from_row - move.to_row) != 0
-        is_path_clear = _is_path_clear(board, move)
+        is_path_clear = self._is_path_clear(board, move)
         return is_valid and is_path_clear
 
     def _validate_queen_move(self, board: Board, move: Move, piece: Piece) -> bool:
