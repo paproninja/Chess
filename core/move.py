@@ -1,15 +1,9 @@
-def _validate_coordinates(row: int, col: int):
-    if isinstance(row, bool) or isinstance(col, bool):
-        raise TypeError("Row and Col must be integers")
-    if not (isinstance(row, int) and isinstance(col, int)):
-        raise TypeError("Row and Col must be integers")
-    if not (0 <= row < 8 and 0 <= col < 8):
-        raise ValueError("Row and Col must be values included in the next interval: [0,7]")
+from core import board
 
 class Move:
     def __init__(self, from_row: int, from_col: int, to_row: int, to_col: int) -> None:
-        _validate_coordinates(from_row, from_col)
-        _validate_coordinates(to_row, to_col)
+        board.validate_coordinates(from_row, from_col)
+        board.validate_coordinates(to_row, to_col)
 
         self.from_row = from_row
         self.from_col = from_col
