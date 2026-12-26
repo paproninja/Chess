@@ -76,3 +76,15 @@ It controls the entire game.
 | `white_captures` | All pieces captured by white. |
 | `black_captures` | All pieces captured by black. |
 | `make_move()` | Validates and executes a move. It automatically updates the attributes.|
+
+#### `players.player.Player`
+
+Base class for all players. Stores the player's color.
+
+#### `players.human_player.HumanPlayer`
+
+Inherits from `players.player.Player`. Represents a human player.
+
+#### `players.bot_player_BotPlayer`
+
+Inherits from `players.player.Player`. Represents a bot.
