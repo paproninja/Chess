@@ -28,11 +28,16 @@ Represents the chessboard and its current position.
 |---|---|
 | `board` | 8×8 matrix containing the pieces. |
 | `last_move` | Last move registered by `move_piece()` |
+| `can_white_castle_kingside` | Castling rights. |
+| `can_white_castle_queenside` | Castling rights. |
+| `can_black_castle_kingside` | Castling rights. |
+| `can_black_castle_queenside` | Castling rights |
 | `get_piece()` | Returns the piece at a given position. |
 | `set_piece()` | Places a piece on the board. |
 | `remove_piece()` | Removes and returns a piece. |
 | `move_piece()` | Moves a piece. |
-| `promote_pawn()` | Promotes a pawn to the specified type. | 
+| `promote_pawn()` | Promotes a pawn to the specified type. |
+| `castle()` | Castles the specified king to the specified side. |
 
 #### `move.py`
 **Class:** `Move`

@@ -16,6 +16,11 @@ def validate_coordinates(row: int, col: int):
 class Board:
     def __init__(self) -> None:
         self.last_move = None
+        self.can_white_castle_kingside = True
+        self.can_white_castle_queenside = True
+        self.can_black_castle_kingside = True
+        self.can_black_castle_queenside = True
+
         self.board = [[None for i in range(8)] for j in range(8)]
         self._initialize_board()
 
@@ -55,26 +60,63 @@ class Board:
         self.board[row][col] = None
         return piece
 
-    def move_piece(self, move: Move, en_passant: bool = False) -> Piece:
+    def move_piece(self, move: Move, en_passant: bool = False) -> Piece | None:
         if not isinstance(move, Move):
             raise TypeError("Move must be of type core.move.Move")
 
         validate_coordinates(move.from_row, move.from_col)
         validate_coordinates(move.to_row, move.to_col)
-        piece = self.get_piece(move.from_row, move.from_col)
+        from_piece = self.get_piece(move.from_row, move.from_col)
 
-        if piece is None:
+        if from_piece is None:
             raise ValueError("There has to be a piece to be able to move it")
 
+        # Castling logic
+        if from_piece.type == "king":
+            if from_piece.color == "white":
+                self.can_white_castle_kingside = False
+                self.can_white_castle_queenside = False
+            elif from_piece.color == "black":
+                self.can_black_castle_kingside = False
+                self.can_black_castle_queenside = False
+
+        elif from_piece.type == "rook":
+            if from_piece.color == "white" and move.from_row == 7:
+                if move.from_col == 0:
+                    self.can_white_castle_queenside = False
+                elif move.from_col == 7:
+                    self.can_white_castle_kingside = False
+
+            elif from_piece.color == "black" and move.from_row == 0:
+                if move.from_col == 0:
+                    self.can_black_castle_queenside = False
+                elif move.from_col == 7:
+                    self.can_black_castle_kingside = False
+
+        to_piece = self.get_piece(move.to_row, move.to_col)
+        if to_piece is not None and to_piece.type == "rook":
+            if to_piece.color == "white" and move.to_row == 7:
+                if move.to_col == 0:
+                    self.can_white_castle_queenside = False
+                elif move.to_col == 7:
+                    self.can_white_castle_kingside = False
+
+            elif to_piece.color == "black" and move.to_row == 0:
+                if move.to_col == 0:
+                    self.can_black_castle_queenside = False
+                elif move.to_col == 7:
+                    self.can_black_castle_kingside = False
+
+        # Move logic
         if en_passant:
             self.remove_piece(move.from_row, move.to_col)
 
-        self.set_piece(move.to_row, move.to_col, piece)
+        self.set_piece(move.to_row, move.to_col, from_piece)
         self.remove_piece(move.from_row, move.from_col)
 
         self.last_move = move
 
-        return piece
+        return to_piece
 
     def promote_pawn(self, row: int, col: int, new_type: str) -> Piece:
         validate_coordinates(row, col)
@@ -92,3 +134,43 @@ class Board:
 
         self.set_piece(row, col, new_piece)
         return new_piece
+
+    def castle(self, color: str, side: str) -> None:
+        if not isinstance(color, str):
+            raise TypeError("Color must be a string")
+        if color not in ("white", "black"):
+            raise ValueError("Color must be either white or black")
+        if not isinstance(side, str):
+            raise TypeError("Side must be a string")
+        if side not in ("queen", "king"):
+            raise ValueError("Side must be either queen or king")
+
+        if color == "white":
+            self.can_white_castle_kingside = False
+            self.can_white_castle_queenside = False
+            if side == "queen":
+                king_move = Move(7, 4, 7, 2)
+                rook_move = Move(7, 0, 7, 3)
+            elif side == "king":
+                king_move = Move(7, 4, 7, 6)
+                rook_move = Move(7, 7, 7, 5)
+
+        elif color == "black":
+            self.can_black_castle_kingside = False
+            self.can_black_castle_queenside = False
+            if side == "queen":
+                king_move = Move(0, 4, 0, 2)
+                rook_move = Move(0, 0, 0, 3)
+            elif side == "king":
+                king_move = Move(0, 4, 0, 6)
+                rook_move = Move(0, 7, 0, 5)
+
+        king = self.remove_piece(king_move.from_row, king_move.from_col)
+        rook = self.remove_piece(rook_move.from_row, rook_move.from_col)
+        if king is not None and rook is not None:
+            self.set_piece(king_move.to_row, king_move.to_col, king)
+            self.set_piece(rook_move.to_row, rook_move.to_col, rook)
+        else:
+            raise ValueError("Pieces missing on the board for castling")
+
+        self.last_move = king_move

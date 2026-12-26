@@ -183,12 +183,124 @@ class Rules:
 
     def _validate_king_move(self, board: Board, move: Move, piece: Piece) -> bool:
         """
-        The king can move 1 tile in any direction. Path must be clear. We won't check for checks yet
-        Condition: max(abs(from_x-to_x), abs(from_y-to_y)) == 1
+        The king can move 1 tile in any direction. Path must be clear. We have to check for castling as well
+        Condition 1: abs(from_x-to_x) == 2 and abs(from_y-to_y) == 0 and can_castle_side
+        Condition 2: max(abs(from_x-to_x), abs(from_y-to_y)) == 1
         """
 
-        is_valid = max(abs(move.from_col - move.to_col), abs(move.from_row - move.to_row)) == 1
+        # Condition 1
+        delta_row = move.to_row - move.from_row
+        delta_col = move.to_col - move.from_col
+        castle_movement = abs(delta_col) == 2 and abs(delta_row) == 0
+
+        if castle_movement:
+            if piece.color == "white":
+                if delta_col < 0:
+                    return board.can_white_castle_queenside and self._can_castle(board, "white", "queen")
+                else:
+                    return board.can_white_castle_kingside and self._can_castle(board, "white", "king")
+
+            elif piece.color == "black":
+                if delta_col < 0:
+                    return board.can_black_castle_queenside and self._can_castle(board, "black", "queen")
+                else:
+                    return board.can_black_castle_kingside and self._can_castle(board, "black", "king")
+
+            return False
+
+        # Condition 2
+        is_valid = max(abs(delta_col), abs(delta_row)) == 1
         return is_valid
+
+    def _can_castle(self, board: Board, color: str, side: str) -> bool:
+        def confirm_piece(board: Board, row: int, col: int, color: str, type: str) -> bool:
+            piece = board.get_piece(row, col)
+            if piece is not None and piece.color == color and piece.type == type:
+                return True
+            else:
+                return False
+
+        def path_clear(board: Board, color: str, side: str) -> bool:
+            if color == "white":
+                if side == "queen":
+                    b1 = board.get_piece(7, 1) is None
+                    c1 = board.get_piece(7, 2) is None
+                    d1 = board.get_piece(7, 3) is None
+                    return b1 and c1 and d1
+
+                elif side == "king":
+                    f1 = board.get_piece(7, 5) is None
+                    g1 = board.get_piece(7, 6) is None
+                    return f1 and g1
+
+            elif color == "black":
+                if side == "queen":
+                    b8 = board.get_piece(0, 1) is None
+                    c8 = board.get_piece(0, 2) is None
+                    d8 = board.get_piece(0, 3) is None
+                    return b8 and c8 and d8
+
+                elif side == "king":
+                    f8 = board.get_piece(0, 5) is None
+                    g8 = board.get_piece(0, 6) is None
+                    return f8 and g8
+
+            return False
+
+        def path_safe(board: Board, color: str, side: str) -> bool:
+            simulated_board = Board()
+            simulated_board.board = [row.copy() for row in board.board]
+            simulated_board.last_move = board.last_move
+
+            if color == "white":
+                row = 7
+            elif color == "black":
+                row = 0
+            else:
+                raise ValueError("Color must be either white or black")
+
+            col = 4
+
+            if side == "queen":
+                delta = -1
+            elif side == "king":
+                delta = 1
+            else:
+                raise ValueError("Side must be either queen or king")
+
+            for _ in range(3):
+                if self.is_check(simulated_board, color):
+                    return False
+
+                simulated_board.move_piece(Move(row, col, row, col + delta))
+                col += delta
+
+            return True
+
+
+        if color == "white":
+            if not confirm_piece(board, 7, 4, "white", "king"):
+                return False
+
+            if side == "queen":
+                if not confirm_piece(board, 7, 0, "white", "rook"):
+                    return False
+            elif side == "king":
+                if not confirm_piece(board, 7, 7, "white", "rook"):
+                    return False
+
+        elif color == "black":
+            if not confirm_piece(board, 0, 4, "black", "king"):
+                return False
+
+            if side == "queen":
+                if not confirm_piece(board, 0, 0, "black", "rook"):
+                    return False
+            elif side == "king":
+                if not confirm_piece(board, 0, 7, "black", "rook"):
+                    return False
+
+        return path_clear(board, color, side) and path_safe(board, color, side)
 
     def is_check(self, board: Board, color: str) -> bool:
         if not isinstance(board, Board):
