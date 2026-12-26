@@ -60,7 +60,7 @@ class Board:
         self.board[row][col] = None
         return piece
 
-    def move_piece(self, move: Move, en_passant: bool = False) -> Piece | None:
+    def move_piece(self, move: Move) -> Piece | None:
         if not isinstance(move, Move):
             raise TypeError("Move must be of type core.move.Move")
 
@@ -74,14 +74,32 @@ class Board:
         # Castle
         if from_piece.type == "king" and move.from_row == move.to_row and abs(move.to_col - move.from_col) == 2:
             side = "queen" if move.to_col < move.from_col else "king"
-            return self._castle(from_piece.color, side)
+            self._castle(from_piece.color, side)
+            return None
+
+        # En passant
+        en_passant = (
+                from_piece.type == "pawn"
+                and abs(move.to_col - move.from_col) == 1
+                and move.to_row - move.from_row == (-1 if from_piece.color == "white" else 1)
+                and self.get_piece(move.to_row, move.to_col) is None
+                and self.last_move is not None
+                and self.last_move.to_row == move.from_row
+                and self.last_move.to_col == move.to_col
+                and abs(self.last_move.to_row - self.last_move.from_row) == 2
+        )
+
+        if en_passant:
+            captured_piece = self.remove_piece(move.from_row, move.to_col)
+        else:
+            captured_piece = self.get_piece(move.to_row, move.to_col)
 
         # Update castling rights
         if from_piece.type == "king":
             if from_piece.color == "white":
                 self.can_white_castle_kingside = False
                 self.can_white_castle_queenside = False
-            elif from_piece.color == "black":
+            else:
                 self.can_black_castle_kingside = False
                 self.can_black_castle_queenside = False
 
@@ -91,37 +109,31 @@ class Board:
                     self.can_white_castle_queenside = False
                 elif move.from_col == 7:
                     self.can_white_castle_kingside = False
-
             elif from_piece.color == "black" and move.from_row == 0:
                 if move.from_col == 0:
                     self.can_black_castle_queenside = False
                 elif move.from_col == 7:
                     self.can_black_castle_kingside = False
 
-        to_piece = self.get_piece(move.to_row, move.to_col)
-        if to_piece is not None and to_piece.type == "rook":
-            if to_piece.color == "white" and move.to_row == 7:
+        if captured_piece is not None and captured_piece.type == "rook":
+            if captured_piece.color == "white" and move.to_row == 7:
                 if move.to_col == 0:
                     self.can_white_castle_queenside = False
                 elif move.to_col == 7:
                     self.can_white_castle_kingside = False
-
-            elif to_piece.color == "black" and move.to_row == 0:
+            elif captured_piece.color == "black" and move.to_row == 0:
                 if move.to_col == 0:
                     self.can_black_castle_queenside = False
                 elif move.to_col == 7:
                     self.can_black_castle_kingside = False
 
         # Move logic
-        if en_passant:
-            self.remove_piece(move.from_row, move.to_col)
-
         self.set_piece(move.to_row, move.to_col, from_piece)
         self.remove_piece(move.from_row, move.from_col)
 
         self.last_move = move
 
-        return to_piece
+        return captured_piece
 
     def _castle(self, color: str, side: str) -> None:
         if not isinstance(color, str):
