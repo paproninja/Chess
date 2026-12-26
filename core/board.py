@@ -21,7 +21,7 @@ class Board:
         self.can_black_castle_kingside = True
         self.can_black_castle_queenside = True
 
-        self.board = [[None for i in range(8)] for j in range(8)]
+        self.board = [[None for _ in range(8)] for _ in range(8)]
         self._initialize_board()
 
     def __repr__(self) -> str:
@@ -71,7 +71,12 @@ class Board:
         if from_piece is None:
             raise ValueError("There has to be a piece to be able to move it")
 
-        # Castling logic
+        # Castle
+        if from_piece.type == "king" and move.from_row == move.to_row and abs(move.to_col - move.from_col) == 2:
+            side = "queenside" if move.to_col < move.from_col else "kingside"
+            return self._castle(from_piece.color, side)
+
+        # Update castling rights
         if from_piece.type == "king":
             if from_piece.color == "white":
                 self.can_white_castle_kingside = False
@@ -118,24 +123,7 @@ class Board:
 
         return to_piece
 
-    def promote_pawn(self, row: int, col: int, new_type: str) -> Piece:
-        validate_coordinates(row, col)
-        if not isinstance(new_type, str):
-            raise TypeError("New type must be a string")
-        if new_type not in ("queen", "rook", "knight", "bishop"):
-            raise ValueError("New piece must be one of the following: queen, rook, knight or bishop")
-        piece = self.get_piece(row, col)
-        if piece is None or piece.type != "pawn":
-            raise ValueError("There isn't a pawn at the position")
-        if (piece.color == "white" and row != 0) or (piece.color == "black" and row != 7):
-            raise ValueError("Promotion can only be done in the corresponding row")
-
-        new_piece = Piece(piece.color, new_type)
-
-        self.set_piece(row, col, new_piece)
-        return new_piece
-
-    def castle(self, color: str, side: str) -> None:
+    def _castle(self, color: str, side: str) -> None:
         if not isinstance(color, str):
             raise TypeError("Color must be a string")
         if color not in ("white", "black"):
@@ -174,3 +162,20 @@ class Board:
             raise ValueError("Pieces missing on the board for castling")
 
         self.last_move = king_move
+
+    def promote_pawn(self, row: int, col: int, new_type: str) -> Piece:
+        validate_coordinates(row, col)
+        if not isinstance(new_type, str):
+            raise TypeError("New type must be a string")
+        if new_type not in ("queen", "rook", "knight", "bishop"):
+            raise ValueError("New piece must be one of the following: queen, rook, knight or bishop")
+        piece = self.get_piece(row, col)
+        if piece is None or piece.type != "pawn":
+            raise ValueError("There isn't a pawn at the position")
+        if (piece.color == "white" and row != 0) or (piece.color == "black" and row != 7):
+            raise ValueError("Promotion can only be done in the corresponding row")
+
+        new_piece = Piece(piece.color, new_type)
+
+        self.set_piece(row, col, new_piece)
+        return new_piece

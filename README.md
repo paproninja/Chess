@@ -8,8 +8,7 @@ A command-line chess engine written in Python.
 
 Contains the main components of the chess engine.
 
-#### `piece.py`
-**Class:** `Piece`
+#### `core.piece.Piece`
 
 Represents an individual chess piece.
 
@@ -19,8 +18,7 @@ Represents an individual chess piece.
 | `type` | Type of piece (`king`, `queen`, `rook`, `bishop`, `knight` or `pawn`). |
 | `get_symbol()` | Returns the piece's character representation. |
 
-#### `board.py`
-**Class:** `Board`
+#### `core.board.Board`
 
 Represents the chessboard and its current position.
 
@@ -37,10 +35,8 @@ Represents the chessboard and its current position.
 | `remove_piece()` | Removes and returns a piece. |
 | `move_piece()` | Moves a piece. |
 | `promote_pawn()` | Promotes a pawn to the specified type. |
-| `castle()` | Castles the specified king to the specified side. |
 
-#### `move.py`
-**Class:** `Move`
+#### `core.move.Move`
 
 Represents an individual move
 
@@ -52,8 +48,7 @@ Represents an individual move
 | `to_col`| Destination column. |
 | `__eq__()` | Compares two Move objects to see if they are equal. |
 
-#### `rules.py`
-**Class:** `Rules`
+#### `core.rules.Rules`
 
 Validates chess moves according to each piece's movement rules.
 
