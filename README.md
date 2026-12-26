@@ -56,6 +56,23 @@ Validates chess moves according to each piece's movement rules.
 |---|---|
 | `validate_move()` | Checks whether a move is valid. |
 | `is_check()` | Checks if the specified king is under check. |
-| `is_checkmate()` | Checks if the specified king is under checkmate. |
-| `is_stalemate()` | Check if the specified king is under stalemate. |
 | `get_game_status() | Returns `game_state` and `winner` info. |
+
+
+#### `core.game.Game`
+
+It controls the entire game.
+
+| Attribute / Method | Description |
+|--- |--- |
+| `board` | Board object. |
+| `rules` | Rules object. |
+| `game_type` | Game type (`pvp` or `pve`). |
+| `game_state` | State of the game (`playing` or `ended`). |
+| `winner` | Winner (`None`, `white` or `black`). |
+| `current_turn` | Whose turn is it (`white` or `black`).|
+| `white_material` | Material still in the board. |
+| `black_material` | Material still in the board. |
+| `white_captures` | All pieces captured by white. |
+| `black_captures` | All pieces captured by black. |
+| `make_move()` | Validates and executes a move. It automatically updates the attributes.|

@@ -82,7 +82,7 @@ class Rules:
         if validator(board, move, from_piece):
             simulated_board = Board()
             simulated_board.board = [row.copy() for row in board.board]
-            simulated_board.move_piece(move, self._is_en_passant(board, move, from_piece))
+            simulated_board.move_piece(move)
             if self.is_check(simulated_board, from_piece.color):
                 return False
             else:
@@ -490,14 +490,11 @@ class Rules:
                         continue
 
                     # 4
-                    moving_piece = board.get_piece(p[0], p[1])
-                    en_passant = self._is_en_passant(board, move, moving_piece)
-
                     simulated_board = Board()
                     simulated_board.board = [row.copy() for row in board.board]
                     simulated_board.last_move = board.last_move
 
-                    simulated_board.move_piece(move, en_passant)
+                    simulated_board.move_piece(move)
 
                     # 5
                     if not self.is_check(simulated_board, color):
