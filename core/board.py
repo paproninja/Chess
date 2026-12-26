@@ -73,7 +73,7 @@ class Board:
 
         # Castle
         if from_piece.type == "king" and move.from_row == move.to_row and abs(move.to_col - move.from_col) == 2:
-            side = "queenside" if move.to_col < move.from_col else "kingside"
+            side = "queen" if move.to_col < move.from_col else "king"
             return self._castle(from_piece.color, side)
 
         # Update castling rights
