@@ -79,7 +79,16 @@ class Rules:
         if validator is None:
             raise ValueError(f"Unknown piece type {from_piece.type}")
 
-        return validator(board, move, from_piece)
+        if validator(board, move, from_piece):
+            simulated_board = Board()
+            simulated_board.board = [row.copy() for row in board.board]
+            simulated_board.move_piece(move, self._is_en_passant(board, move, from_piece))
+            if self.is_check(simulated_board, from_piece.color):
+                return False
+            else:
+                return True
+        else:
+            return False
 
     def _validate_pawn_move(self, board: Board, move: Move, piece: Piece) -> bool:
         """
@@ -250,7 +259,6 @@ class Rules:
         def path_safe(board: Board, color: str, side: str) -> bool:
             simulated_board = Board()
             simulated_board.board = [row.copy() for row in board.board]
-            simulated_board.last_move = board.last_move
 
             if color == "white":
                 row = 7
