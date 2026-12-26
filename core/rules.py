@@ -435,37 +435,19 @@ class Rules:
 
         return False
 
-    def is_checkmate(self, board: Board, color: str) -> bool:
-        if not isinstance(board, Board):
-            raise TypeError("Board must be of type core.board.Board")
-        if not isinstance(color, str):
-            raise TypeError("Color must be a string")
-        if color not in ("white", "black"):
-            raise ValueError("Color must be either white or black")
+    def get_game_status(self, board: Board) -> tuple[str, str | None]:
+        for color in ("white", "black"):
+            in_check = self.is_check(board, color)
+            has_moves = self._has_legal_moves(board, color)
 
-        if not self.is_check(board, color):
-            return False
+            if not has_moves:
+                if in_check:
+                    winner = "black" if color == "white" else "white"
+                    return "ended", winner
 
-        if self._has_legal_moves(board, color):
-            return False
-        else:
-            return True
+                return "ended", None
 
-    def is_stalemate(self, board: Board, color: str) -> bool:
-        if not isinstance(board, Board):
-            raise TypeError("Board must be of type core.board.Board")
-        if not isinstance(color, str):
-            raise TypeError("Color must be a string")
-        if color not in ("white", "black"):
-            raise ValueError("Color must be either white or black")
-
-        if self.is_check(board, color):
-            return False
-
-        if self._has_legal_moves(board, color):
-            return False
-        else:
-            return True
+        return "playing", None
 
     def _has_legal_moves(self, board: Board, color: str) -> bool:
         """
