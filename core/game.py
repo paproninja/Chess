@@ -12,11 +12,7 @@ PIECE_VALUES = {
         }
 
 class Game:
-    def __init__(self, game_type: str):
-        if not isinstance(game_type, str):
-            raise TypeError("Game type must be a string")
-        if game_type not in ("pvp", "pve"):
-            raise ValueError("Game type must be either pvp or pve")
+    def __init__(self):
 
         self.board = Board()
         self.rules = Rules()
