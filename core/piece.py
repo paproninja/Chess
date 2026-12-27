@@ -1,20 +1,10 @@
 SYMBOLS = {
-    "white": {
-        "king": "K",
-        "queen": "Q",
-        "rook": "R",
-        "bishop": "B",
-        "knight": "N",
-        "pawn": "P"
-    },
-    "black": {
-        "king": "k",
-        "queen": "q",
-        "rook": "r",
-        "bishop": "b",
-        "knight": "n",
-        "pawn": "p"
-    }
+    "king": "♚",
+    "queen": "♛",
+    "rook": "♜",
+    "bishop": "♝",
+    "knight": "♞",
+    "pawn": "♟"
 }
 
 class Piece:
@@ -36,4 +26,4 @@ class Piece:
         return f"Piece: {self.color} | {self.type}"
 
     def get_symbol(self) -> str:
-        return SYMBOLS[self.color][self.type]
+        return SYMBOLS[self.type]
