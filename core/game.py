@@ -20,7 +20,6 @@ class Game:
 
         self.board = Board()
         self.rules = Rules()
-        self.game_type = game_type
         self.game_state = "playing"
         self.winner = None
         self.current_turn = "white"

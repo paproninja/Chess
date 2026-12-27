@@ -67,7 +67,6 @@ It controls the entire game.
 |--- |--- |
 | `board` | Board object. |
 | `rules` | Rules object. |
-| `game_type` | Game type (`pvp` or `pve`). |
 | `game_state` | State of the game (`playing` or `ended`). |
 | `winner` | Winner (`None`, `white` or `black`). |
 | `current_turn` | Whose turn is it (`white` or `black`).|
