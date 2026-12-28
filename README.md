@@ -1,6 +1,11 @@
 # Chess Engine
 
-A command-line chess engine written in Python.
+A command-line chess engine written in Python. You can play as both colors or play against a bot (Not implemented yet).
+
+## How to play
+
+Execute `python3 main.py` in the project root.
+The moves are entered as pure coordinates. Example: `e4e5`
 
 ## Project Structure
 
@@ -76,6 +81,8 @@ It controls the entire game.
 | `black_captures` | All pieces captured by black. |
 | `make_move()` | Validates and executes a move. It automatically updates the attributes.|
 
+### Players
+
 #### `players.player.Player`
 
 Base class for all players. Stores the player's color.
@@ -84,6 +91,23 @@ Base class for all players. Stores the player's color.
 
 Inherits from `players.player.Player`. Represents a human player.
 
-#### `players.bot_player_BotPlayer`
+| Attribute / Method | Description |
+|--- |--- |
+| `get_move() `| Asks for a move in console in UCI notation, parses it and returns it. |
+
+#### `players.bot_player.BotPlayer`
 
 Inherits from `players.player.Player`. Represents a bot.
+
+| Attribute / Method | Description |
+|--- |--- |
+| `get_move() `| Gets a move through an algorithm and returns it. (Not implemented yet) |
+
+### main.py
+
+Serves as the communication medium from the terminal to the game. Manages the menu and creates the players and game.
+
+## In the works
+- SAN notation. Choosing between notations.
+- Bot
+- Show captured pieces and material
